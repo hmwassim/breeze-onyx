@@ -1,0 +1,238 @@
+#!/usr/bin/env bash
+# Turns Breeze Onyx on or off for the current user. The theme files are
+# installed by install.sh, into /usr or ~/.local; this only sets what
+# every user keeps in their own home.
+#   breeze-onyx apply    make it the theme of every toolkit and terminal
+#   breeze-onyx revert   put the previous settings back
+set -euo pipefail
+
+NAME="Breeze-Onyx"
+ID="BreezeOnyx"
+SHARE="$(cd "$(dirname "$(readlink -f "$0")")/../share" && pwd)"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE="$DATA/breeze-onyx/state"   # previous terminal defaults, for revert
+MARK="# breeze-onyx"
+GT_UUID="b0e1d2c3-0b2e-4e0a-9f1a-5ee0b2ee2e01"
+GT="/org/gnome/terminal/legacy/profiles:"
+PTYXIS_FLATPAK="$HOME/.var/app/org.gnome.Ptyxis/data"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+prepend() { # prepend <file> <line>  (works on empty/missing files, keeps perms)
+    local old=""; [ -f "$1" ] && old="$(cat "$1")"
+    { printf "%s\n" "$2"; if [ -n "$old" ]; then printf "%s\n" "$old"; fi; } > "$1"
+}
+
+set_ini() { # set_ini <file> <section> <key> <value>
+    mkdir -p "$(dirname "$1")"
+    grep -qs "^\[$2\]" "$1" || printf '[%s]\n' "$2" >> "$1"
+    if grep -q "^$3=" "$1"; then sed -i "s|^$3=.*|$3=$4|" "$1"
+    else sed -i "/^\[$2\]/a $3=$4" "$1"; fi
+}
+
+remember() { # remember <KEY> <value>: keep the first value seen, so a second apply doesn't overwrite it
+    mkdir -p "$(dirname "$STATE")"
+    grep -qs "^$1=" "$STATE" || printf '%s=%s\n' "$1" "$2" >> "$STATE"
+}
+
+prev() { sed -n "s/^$1=//p" "$STATE" 2>/dev/null || true; }
+
+plasma() {
+    case "${XDG_CURRENT_DESKTOP:-}:${DESKTOP_SESSION:-}" in *KDE*|*plasma*) return 0 ;; esac
+    pgrep -u "$(id -u)" -x plasmashell >/dev/null 2>&1   # also works over ssh
+}
+
+apply() {
+    # shellcheck source=palette
+    . "$SHARE/breeze-onyx/palette"
+    echo "==> Applying"
+
+    # libadwaita reads only ~/.config/gtk-4.0/gtk.css. A copy, not a link:
+    # Flatpak apps can read ~/.config but not /usr/share.
+    mkdir -p "$CONF/gtk-4.0"
+    cp "$SHARE/breeze-onyx/libadwaita.css" "$CONF/gtk-4.0/breeze-onyx.css"
+    grep -qsF "@import 'breeze-onyx.css';" "$CONF/gtk-4.0/gtk.css" \
+        || prepend "$CONF/gtk-4.0/gtk.css" "@import 'breeze-onyx.css';"
+
+    # GTK: every toolkit version and every desktop keeps the theme name somewhere else.
+    for v in 3.0 4.0; do
+        set_ini "$CONF/gtk-$v/settings.ini" Settings gtk-theme-name "$NAME"
+        set_ini "$CONF/gtk-$v/settings.ini" Settings gtk-application-prefer-dark-theme true
+    done
+    if grep -qs '^gtk-theme-name=' "$HOME/.gtkrc-2.0"; then
+        sed -i "s|^gtk-theme-name=.*|gtk-theme-name=\"$NAME\"|" "$HOME/.gtkrc-2.0"
+    else
+        echo "gtk-theme-name=\"$NAME\"" >> "$HOME/.gtkrc-2.0"
+    fi
+    if have gsettings; then   # GNOME, Budgie, Pantheon, Cinnamon, MATE, and the portal for Flatpak
+        gsettings set org.gnome.desktop.interface gtk-theme "$NAME" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
+        gsettings set org.cinnamon.desktop.interface gtk-theme "$NAME" 2>/dev/null || true
+        gsettings set org.mate.interface gtk-theme "$NAME" 2>/dev/null || true
+    fi
+    if have xfconf-query && pgrep -x xfconfd >/dev/null 2>&1; then
+        xfconf-query -c xsettings -p /Net/ThemeName -s "$NAME" 2>/dev/null || true
+    fi
+
+    # Qt: Plasma uses the color scheme. Elsewhere, Qt only follows a palette
+    # through qt5ct/qt6ct, so point them at ours and turn them on.
+    QT_NOTE=""
+    if plasma; then
+        if have plasma-apply-colorscheme; then
+            # Switch away first: re-applying the same name skips regenerating GTK's colors.
+            plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+            plasma-apply-colorscheme "$ID" || true
+        fi
+    elif have qt6ct || have qt5ct; then
+        for q in qt5ct qt6ct; do
+            have "$q" || continue
+            lib=breeze.so; [ "$q" = qt6ct ] && lib=breeze6.so
+            style=Fusion
+            [ -n "$(find /usr/lib /usr/lib64 -path '*/styles/*' -name "$lib" -print -quit 2>/dev/null)" ] && style=Breeze
+            set_ini "$CONF/$q/$q.conf" Appearance color_scheme_path "$SHARE/$q/colors/$ID.conf"
+            set_ini "$CONF/$q/$q.conf" Appearance custom_palette true
+            set_ini "$CONF/$q/$q.conf" Appearance style "$style"
+        done
+        plat=qt6ct; have qt5ct && plat=qt5ct   # qt6ct also answers to "qt5ct"
+        mkdir -p "$CONF/environment.d"           # systemd sessions
+        printf '%s\nQT_QPA_PLATFORMTHEME=%s\n' "$MARK" "$plat" > "$CONF/environment.d/90-breeze-onyx.conf"
+        sed -i "/$MARK\$/d" "$HOME/.profile" 2>/dev/null || true   # everything else
+        echo "export QT_QPA_PLATFORMTHEME=$plat $MARK" >> "$HOME/.profile"
+        QT_NOTE="Qt apps: themed through $plat after your next login."
+    else
+        QT_NOTE="Qt apps: install qt6ct (and qt5ct for Qt5 apps), then run breeze-onyx apply again."
+    fi
+
+    # Flatpak apps are sandboxed: let them read the theme, the GTK config and kdeglobals.
+    if have flatpak; then
+        flatpak override --user \
+            --filesystem=xdg-data/themes:ro --filesystem=xdg-config/gtk-3.0:ro \
+            --filesystem=xdg-config/gtk-4.0:ro --filesystem=~/.gtkrc-2.0:ro \
+            --filesystem=xdg-config/kdeglobals:ro 2>/dev/null || true
+    fi
+
+    # Konsole: an Onyx profile, copied from your current default so font etc. carry over.
+    if have konsole; then
+        p="$(sed -n 's/^DefaultProfile=//p' "$CONF/konsolerc" 2>/dev/null || true)"
+        [ "$p" = Breeze-Onyx.profile ] || remember KONSOLE_PREV "$p"
+        prof="$DATA/konsole/Breeze-Onyx.profile"
+        mkdir -p "$DATA/konsole"
+        if [ ! -f "$prof" ] && [ -n "$p" ] && [ "$p" != Breeze-Onyx.profile ] && [ -f "$DATA/konsole/$p" ]; then
+            cp "$DATA/konsole/$p" "$prof"
+        fi
+        set_ini "$prof" General Name Breeze-Onyx
+        set_ini "$prof" Appearance ColorScheme Breeze-Onyx
+        set_ini "$CONF/konsolerc" "Desktop Entry" DefaultProfile Breeze-Onyx.profile
+    fi
+
+    # GNOME Terminal: an Onyx profile, copied from the current default the first time.
+    if have gnome-terminal && have dconf; then
+        list="$(dconf read "$GT/list")"
+        p="$(dconf read "$GT/default" | tr -d "'")"
+        [ -n "$p" ] || p="$(echo "$list" | grep -oE '[0-9a-f-]{36}' | head -1 || true)"
+        [ -n "$p" ] || p="b1dcc9dd-5262-4d8d-a863-c897e6d979b9"   # gnome-terminal's built-in default
+        if [[ "$list" != *"$GT_UUID"* ]]; then
+            dconf dump "$GT/:$p/" | dconf load "$GT/:$GT_UUID/"
+            if [[ "$list" == *"'"* ]]; then list="${list%]}, '$GT_UUID']"
+            else list="['$p', '$GT_UUID']"; fi
+            dconf write "$GT/list" "$list"
+        fi
+        pal=""; for i in $(seq 0 15); do v="TERM$i"; pal+="'#${!v}', "; done
+        dconf write "$GT/:$GT_UUID/visible-name" "'Breeze Onyx'"
+        dconf write "$GT/:$GT_UUID/use-theme-colors" false
+        dconf write "$GT/:$GT_UUID/foreground-color" "'#$FG'"
+        dconf write "$GT/:$GT_UUID/background-color" "'#$WINDOW'"
+        dconf write "$GT/:$GT_UUID/bold-color-same-as-fg" true
+        dconf write "$GT/:$GT_UUID/palette" "[${pal%, }]"
+        [ "$p" = "$GT_UUID" ] || remember GT_PREV "$p"
+        dconf write "$GT/default" "'$GT_UUID'"
+    fi
+
+    # Ptyxis reads palettes from the user's data folder only; the Flatpak build from its own.
+    if have ptyxis || [ -d "$HOME/.var/app/org.gnome.Ptyxis" ]; then
+        dirs=("$DATA")
+        [ -d "$HOME/.var/app/org.gnome.Ptyxis" ] && dirs+=("$PTYXIS_FLATPAK")
+        for d in "${dirs[@]}"; do
+            mkdir -p "$d/org.gnome.Ptyxis/palettes"
+            cp "$SHARE/breeze-onyx/breeze-onyx.palette" "$d/org.gnome.Ptyxis/palettes/"
+        done
+        if have gsettings; then
+            uuid="$(gsettings get org.gnome.Ptyxis default-profile-uuid 2>/dev/null | tr -d "'" || true)"
+            if [ -n "$uuid" ]; then
+                schema="org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/$uuid/"
+                old="$(gsettings get "$schema" palette 2>/dev/null | tr -d "'" || true)"
+                [ "$old" = breeze-onyx ] || remember PTYXIS_PREV "$old"
+                gsettings set "$schema" palette breeze-onyx 2>/dev/null || true
+            fi
+        fi
+    fi
+
+    echo "==> Done. Restart open apps (GTK2 and Qt outside Plasma: log out and back in)."
+    [ -z "$QT_NOTE" ] || echo "    $QT_NOTE"
+}
+
+revert() {
+    echo "==> Reverting"
+    rm -f "$CONF/gtk-4.0/breeze-onyx.css" "$CONF/environment.d/90-breeze-onyx.conf" \
+          "$CONF/qt5ct/colors/$ID.conf" "$CONF/qt6ct/colors/$ID.conf"   # the last two: older versions
+    [ -f "$CONF/gtk-4.0/gtk.css" ] && sed -i "/^@import 'breeze-onyx.css';$/d" "$CONF/gtk-4.0/gtk.css"
+    [ -f "$HOME/.profile" ] && sed -i "/$MARK\$/d" "$HOME/.profile"
+
+    for v in 3.0 4.0; do
+        f="$CONF/gtk-$v/settings.ini"
+        [ -f "$f" ] && sed -i "/^gtk-theme-name=$NAME$/d" "$f"
+    done
+    [ -f "$HOME/.gtkrc-2.0" ] && sed -i "/^gtk-theme-name=\"$NAME\"$/d" "$HOME/.gtkrc-2.0"
+    for q in qt5ct qt6ct; do
+        f="$CONF/$q/$q.conf"
+        grep -qs "colors/$ID.conf" "$f" && sed -i "s|^custom_palette=.*|custom_palette=false|; \|colors/$ID.conf|d" "$f"
+    done
+
+    if have gsettings; then
+        for schema in org.gnome.desktop.interface org.cinnamon.desktop.interface org.mate.interface; do
+            [ "$(gsettings get $schema gtk-theme 2>/dev/null)" = "'$NAME'" ] && gsettings reset $schema gtk-theme
+        done
+    fi
+    if have xfconf-query && [ "$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null)" = "$NAME" ]; then
+        xfconf-query -c xsettings -p /Net/ThemeName -s Adwaita-dark || true
+    fi
+    if plasma && have plasma-apply-colorscheme; then plasma-apply-colorscheme BreezeDark || true; fi
+
+    if [ -f "$CONF/konsolerc" ] && grep -q '^DefaultProfile=Breeze-Onyx.profile$' "$CONF/konsolerc"; then
+        p="$(prev KONSOLE_PREV)"
+        if [ -n "$p" ]; then sed -i "s|^DefaultProfile=.*|DefaultProfile=$p|" "$CONF/konsolerc"
+        else sed -i '/^DefaultProfile=Breeze-Onyx.profile$/d' "$CONF/konsolerc"; fi
+    fi
+    rm -f "$DATA/konsole/Breeze-Onyx.profile"
+    if have dconf && [[ "$(dconf read "$GT/list")" == *"$GT_UUID"* ]]; then
+        p="$(prev GT_PREV)"
+        if [ "$(dconf read "$GT/default")" = "'$GT_UUID'" ]; then
+            if [ -n "$p" ]; then dconf write "$GT/default" "'$p'"; else dconf reset "$GT/default"; fi
+        fi
+        list="$(dconf read "$GT/list" | sed "s/, '$GT_UUID'//; s/'$GT_UUID', //; s/'$GT_UUID'//")"
+        dconf write "$GT/list" "$list"
+        dconf reset -f "$GT/:$GT_UUID/"
+    fi
+    if have gsettings; then
+        uuid="$(gsettings get org.gnome.Ptyxis default-profile-uuid 2>/dev/null | tr -d "'" || true)"
+        schema="org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/$uuid/"
+        if [ -n "$uuid" ] && [ "$(gsettings get "$schema" palette 2>/dev/null)" = "'breeze-onyx'" ]; then
+            p="$(prev PTYXIS_PREV)"
+            if [ -n "$p" ]; then gsettings set "$schema" palette "$p"; else gsettings reset "$schema" palette; fi
+        fi
+    fi
+    rm -f "$DATA/org.gnome.Ptyxis/palettes/breeze-onyx.palette" \
+          "$PTYXIS_FLATPAK/org.gnome.Ptyxis/palettes/breeze-onyx.palette"
+    rm -f "$STATE"
+
+    # Flatpak permissions are left in place: they only grant read access and other themes use them too.
+    echo "==> Reverted. Pick another GTK theme / color scheme if your settings still point at it."
+}
+
+[ -f "$SHARE/breeze-onyx/palette" ] || { echo "breeze-onyx: no theme files in $SHARE" >&2; exit 1; }
+case "${1:-}" in
+    apply) apply ;;
+    revert) revert ;;
+    *) echo "usage: breeze-onyx apply | revert" >&2; exit 1 ;;
+esac
