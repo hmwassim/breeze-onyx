@@ -1,0 +1,13 @@
+[Scheme]
+Name=Breeze Onyx
+ColorForeground=#%%FG%%
+ColorBackground=#%%WINDOW%%
+ColorCursor=#%%FG%%
+ColorCursorUseDefault=FALSE
+ColorSelection=#%%FG%%
+ColorSelectionBackground=#%%ACCENT_DIM%%
+ColorSelectionUseDefault=FALSE
+ColorBold=#%%FG%%
+ColorBoldUseDefault=TRUE
+TabActivityColor=#%%ACCENT%%
+ColorPalette=#%%TERM0%%;#%%TERM1%%;#%%TERM2%%;#%%TERM3%%;#%%TERM4%%;#%%TERM5%%;#%%TERM6%%;#%%TERM7%%;#%%TERM8%%;#%%TERM9%%;#%%TERM10%%;#%%TERM11%%;#%%TERM12%%;#%%TERM13%%;#%%TERM14%%;#%%TERM15%%

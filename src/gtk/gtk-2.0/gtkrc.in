@@ -1,21 +1,21 @@
-# Theme:       Breeze-gtk
-# Description: Breeze theme for GTK+2.0
+# Theme:       Breeze-Onyx
+# Description: Breeze theme for GTK+2.0, Onyx palette
 
-gtk-color-scheme = "text_color:#fcfcfc"
-gtk-color-scheme = "base_color:#%%BG_HEX%%"
-gtk-color-scheme = "insensitive_base_color:#181b1d"
-gtk-color-scheme = "fg_color:#fcfcfc"
-gtk-color-scheme = "bg_color:#%%BG_HEX%%"
-gtk-color-scheme = "selected_fg_color:#fcfcfc"
-gtk-color-scheme = "selected_bg_color:#3daee9"
-gtk-color-scheme = "button_fg_color:#fcfcfc"
-gtk-color-scheme = "tooltip_fg_color:#fcfcfc"
-gtk-color-scheme = "tooltip_bg_color:#31363b"
-gtk-color-scheme = "insensitive_fg_color:#6b6e70"
-gtk-color-scheme = "insensitive_text_color:#616364"
-gtk-color-scheme = "button_insensitive_fg_color:#707376"
-gtk-color-scheme = "button_active:#3daee9"
-gtk-color-scheme = "border_color:#5e6164"
+gtk-color-scheme = "text_color:#%%FG%%"
+gtk-color-scheme = "base_color:#%%VIEW%%"
+gtk-color-scheme = "insensitive_base_color:#%%INSENS_BG%%"
+gtk-color-scheme = "fg_color:#%%FG%%"
+gtk-color-scheme = "bg_color:#%%WINDOW%%"
+gtk-color-scheme = "selected_fg_color:#%%FG%%"
+gtk-color-scheme = "selected_bg_color:#%%ACCENT%%"
+gtk-color-scheme = "button_fg_color:#%%FG%%"
+gtk-color-scheme = "tooltip_fg_color:#%%FG%%"
+gtk-color-scheme = "tooltip_bg_color:#%%BUTTON%%"
+gtk-color-scheme = "insensitive_fg_color:#%%FG_DISABLED%%"
+gtk-color-scheme = "insensitive_text_color:#%%FG_DISABLED%%"
+gtk-color-scheme = "button_insensitive_fg_color:#%%FG_DISABLED%%"
+gtk-color-scheme = "button_active:#%%ACCENT%%"
+gtk-color-scheme = "border_color:#%%BORDER%%"
 
 include "widgets/default"
 include "widgets/buttons"

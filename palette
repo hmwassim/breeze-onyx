@@ -1,0 +1,30 @@
+# Breeze Onyx palette: the only place colors are defined.
+# Every target (Plasma/Qt, qt5ct/qt6ct, GTK 2/3/4, libadwaita) is built from it.
+# Neutral grays only, no blue tint, so every surface comes from one family.
+
+VIEW=121212         # content: lists, text fields, editors (deepest)
+WINDOW=151515       # windows, toolbars, headers, titlebars
+ALT=1e1e1e          # alternate rows, sidebars, dialogs
+BUTTON=262626       # buttons, tooltips, popovers (one step up)
+INSENS_BG=1c1c1c    # disabled widgets
+BORDER=4f4f4f       # frames and outlines (25% fg over window, like Breeze)
+BORDER_DIM=2b2b2b   # disabled outlines
+
+FG=fcfcfc
+FG_INACTIVE=a1a1a1
+FG_DISABLED=636363
+
+ACCENT=3daee9       # Breeze blue
+ACCENT_DIM=1e5774   # unfocused selection
+
+# Terminal colors (Konsole, GNOME Terminal, Ptyxis, Xfce Terminal).
+# Breeze's ANSI colors; black/gray use the palette's neutral grays.
+# Terminal background is WINDOW (same as the titlebar), text is FG.
+TERM0=151515   TERM8=808080    # black / bright black
+TERM1=ed1515   TERM9=c0392b    # red
+TERM2=11d116   TERM10=1cdc9a   # green
+TERM3=f67400   TERM11=fdbc4b   # yellow
+TERM4=1d99f3   TERM12=3daee9   # blue
+TERM5=9b59b6   TERM13=8e44ad   # magenta
+TERM6=1abc9c   TERM14=16a085   # cyan
+TERM7=fcfcfc   TERM15=ffffff   # white

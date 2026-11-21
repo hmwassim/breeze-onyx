@@ -1,0 +1,40 @@
+/* Breeze Onyx palette for libadwaita apps (Nautilus, gnome-text-editor, ...).
+ * libadwaita ignores GTK themes; it only reads ~/.config/gtk-4.0/gtk.css,
+ * which @imports this file (installed as breeze-onyx.css). Assumes the dark color-scheme preference. */
+@define-color accent_color #%%ACCENT%%;
+@define-color accent_bg_color #%%ACCENT%%;
+@define-color accent_fg_color #ffffff;
+
+@define-color window_bg_color #%%WINDOW%%;
+@define-color window_fg_color #%%FG%%;
+@define-color view_bg_color #%%VIEW%%;
+@define-color view_fg_color #%%FG%%;
+@define-color headerbar_bg_color #%%WINDOW%%;
+@define-color headerbar_fg_color #%%FG%%;
+@define-color headerbar_backdrop_color #%%WINDOW%%;
+@define-color headerbar_border_color #%%BORDER%%;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+@define-color sidebar_bg_color #%%ALT%%;
+@define-color sidebar_fg_color #%%FG%%;
+@define-color sidebar_backdrop_color #%%ALT%%;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.25);
+@define-color secondary_sidebar_bg_color #%%WINDOW%%;
+@define-color secondary_sidebar_fg_color #%%FG%%;
+@define-color secondary_sidebar_backdrop_color #%%WINDOW%%;
+@define-color card_bg_color rgba(255, 255, 255, 0.05);
+@define-color card_fg_color #%%FG%%;
+@define-color dialog_bg_color #%%ALT%%;
+@define-color dialog_fg_color #%%FG%%;
+@define-color popover_bg_color #%%BUTTON%%;
+@define-color popover_fg_color #%%FG%%;
+@define-color thumbnail_bg_color #%%BUTTON%%;
+@define-color thumbnail_fg_color #%%FG%%;
+
+@define-color destructive_color #da4453;
+@define-color destructive_bg_color #da4453;
+@define-color success_color #27ae60;
+@define-color success_bg_color #27ae60;
+@define-color warning_color #f67400;
+@define-color warning_bg_color #f67400;
+@define-color error_color #da4453;
+@define-color error_bg_color #da4453;

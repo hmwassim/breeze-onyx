@@ -9,10 +9,10 @@ text color for entries, views and content in general */
 @define-color theme_text_color_breeze #fcfcfc;
 /*
 widget base background color */
-@define-color theme_bg_color_breeze #%%BG_HEX%%;
+@define-color theme_bg_color_breeze #%%WINDOW%%;
 /*
 text widgets and the like base background color */
-@define-color theme_base_color_breeze #%%BG_HEX%%;
+@define-color theme_base_color_breeze #%%VIEW%%;
 /*
 view hover decoration color*/
 @define-color theme_view_hover_decoration_color_breeze #3daee9;
@@ -33,16 +33,16 @@ base background color of insensitive selections */
 @define-color insensitive_selected_bg_color_breeze rgba(37, 164, 230, 0.35);
 /*
 base background color of insensitive widgets */
-@define-color insensitive_bg_color_breeze #262a2d;
+@define-color insensitive_bg_color_breeze #%%INSENS_BG%%;
 /*
 text foreground color of insensitive widgets */
 @define-color insensitive_fg_color_breeze rgba(229, 229, 229, 0.35);
 /*
 insensitive text widgets and the like base background color */
-@define-color insensitive_base_color_breeze rgba(229, 229, 229, 0.35);
+@define-color insensitive_base_color_breeze #%%INSENS_BG%%;
 /*
 insensitive text widgets and the like base foreground color */
-@define-color insensitive_base_fg_color_breeze #191b1d;
+@define-color insensitive_base_fg_color_breeze #%%FG_DISABLED%%;
 /*
 insensitive selected text widgets and the like base background color */
 @define-color insensitive_selected_fg_color_breeze rgba(229, 229, 229, 0.35);
@@ -54,10 +54,10 @@ text color for entries, views and content in general on backdrop windows */
 @define-color theme_unfocused_text_color_breeze #fcfcfc;
 /*
 widget base background color on backdrop windows */
-@define-color theme_unfocused_bg_color_breeze #%%BG_HEX%%;
+@define-color theme_unfocused_bg_color_breeze #%%WINDOW%%;
 /*
 text widgets and the like base background color on backdrop windows */
-@define-color theme_unfocused_base_color_breeze #%%BG_HEX%%;
+@define-color theme_unfocused_base_color_breeze #%%VIEW%%;
 /*
 base background color of selections on backdrop windows, alt */
 @define-color theme_unfocused_selected_bg_color_alt_breeze #3daee9;
@@ -75,49 +75,49 @@ text foreground color of insensitive widgets on backdrop windows*/
 @define-color insensitive_unfocused_fg_color_breeze rgba(229, 229, 229, 0.35);
 /*
 backdground color of insensitive widgets on backdrop windows*/
-@define-color insensitive_unfocused_bg_color_breeze #262a2d;
+@define-color insensitive_unfocused_bg_color_breeze #%%INSENS_BG%%;
 /*
 text foreground color of insensitive selected widgets on backdrop windows*/
 @define-color insensitive_unfocused_selected_fg_color_breeze rgba(229, 229, 229, 0.35);
 /*
 view text foreground color of insensitive widgets on backdrop windows */
-@define-color theme_unfocused_view_text_color_breeze rgba(229, 229, 229, 0.35);
+@define-color theme_unfocused_view_text_color_breeze #%%FG_DISABLED%%;
 /*
 insensitive view background color on backdrop windows */
-@define-color theme_unfocused_view_bg_color_breeze #%%BG_HEX%%;
+@define-color theme_unfocused_view_bg_color_breeze #%%VIEW%%;
 /*
 widgets main borders color */
-@define-color borders_breeze #5f6265;
+@define-color borders_breeze #%%BORDER%%;
 /*
 widgets main borders color on backdrop windows */
-@define-color unfocused_borders_breeze #5f6265;
+@define-color unfocused_borders_breeze #%%BORDER%%;
 /*
 widgets main borders color insensitive */
-@define-color insensitive_borders_breeze rgba(86, 89, 92, 0.35);
+@define-color insensitive_borders_breeze #%%BORDER_DIM%%;
 /*
 widgets main borders color insensitive backdrop */
-@define-color unfocused_insensitive_borders_breeze rgba(86, 89, 92, 0.35);
+@define-color unfocused_insensitive_borders_breeze #%%BORDER_DIM%%;
 /*
 *
 * Button Colors
 *
 */
-@define-color theme_button_background_normal_breeze #31363b;
+@define-color theme_button_background_normal_breeze #%%BUTTON%%;
 @define-color theme_button_decoration_hover_breeze  #3daee9;
 @define-color theme_button_decoration_focus_breeze  #3daee9;
 @define-color theme_button_foreground_normal_breeze #fcfcfc;
 @define-color theme_button_foreground_active_breeze #fcfcfc;
-@define-color theme_button_background_insensitive_breeze        rgba(45, 49, 54, 0.35);
+@define-color theme_button_background_insensitive_breeze        #%%INSENS_BG%%;
 @define-color theme_button_decoration_hover_insensitive_breeze  rgba(37, 164, 230, 0.35);
 @define-color theme_button_decoration_focus_insensitive_breeze  rgba(37, 164, 230, 0.35);
 @define-color theme_button_foreground_insensitive_breeze        rgba(229, 229, 229, 0.35);
 @define-color theme_button_foreground_active_insensitive_breeze rgba(229, 229, 229, 0.35);
-@define-color theme_button_background_backdrop_breeze        #31363b;
+@define-color theme_button_background_backdrop_breeze        #%%BUTTON%%;
 @define-color theme_button_decoration_hover_backdrop_breeze  #3daee9;
 @define-color theme_button_decoration_focus_backdrop_breeze  #3daee9;
 @define-color theme_button_foreground_backdrop_breeze        #fcfcfc;
 @define-color theme_button_foreground_active_backdrop_breeze #fcfcfc;
-@define-color theme_button_background_backdrop_insensitive_breeze        rgba(45, 49, 54, 0.35);
+@define-color theme_button_background_backdrop_insensitive_breeze        #%%INSENS_BG%%;
 @define-color theme_button_decoration_hover_backdrop_insensitive_breeze  rgba(37, 164, 230, 0.35);
 @define-color theme_button_decoration_focus_backdrop_insensitive_breeze  rgba(37, 164, 230, 0.35);
 @define-color theme_button_foreground_backdrop_insensitive_breeze        rgba(229, 229, 229, 0.35);
@@ -143,24 +143,24 @@ these are pretty self explicative */
 * Titlebar Colors
 *
 */
-@define-color theme_titlebar_background_breeze          #%%BG_HEX%%;
+@define-color theme_titlebar_background_breeze          #%%WINDOW%%;
 @define-color theme_titlebar_foreground_breeze          #fcfcfc;
-@define-color theme_titlebar_background_light_breeze    #%%BG_HEX%%;
-@define-color theme_titlebar_foreground_backdrop_breeze #a1a9b1;
-@define-color theme_titlebar_background_backdrop_breeze #%%BG_HEX%%;
+@define-color theme_titlebar_background_light_breeze    #%%WINDOW%%;
+@define-color theme_titlebar_foreground_backdrop_breeze #%%FG_INACTIVE%%;
+@define-color theme_titlebar_background_backdrop_breeze #%%WINDOW%%;
 @define-color theme_titlebar_foreground_insensitive_breeze rgba(229, 229, 229, 0.35);
-@define-color theme_titlebar_foreground_insensitive_backdrop_breeze rgba(144, 154, 163, 0.35);
+@define-color theme_titlebar_foreground_insensitive_backdrop_breeze #%%FG_DISABLED%%;
 /*
 * Tooltips
 */
 @define-color tooltip_text_breeze #fcfcfc;
-@define-color tooltip_background_breeze #31363b;
-@define-color tooltip_border_breeze #64686b;
+@define-color tooltip_background_breeze #%%BUTTON%%;
+@define-color tooltip_border_breeze #%%BORDER%%;
 /*
 * Misc
 */
 @define-color print_paper_backdrop_breeze  white;
-@define-color content_view_bg_breeze #%%BG_HEX%%;
+@define-color content_view_bg_breeze #%%VIEW%%;
 /*
  * GTK API color re-defs
  */
@@ -3344,13 +3344,13 @@ scrollbar {
   border-style: none;
   background-color: @theme_base_color_breeze; }
   .sidebar:not(separator):dir(ltr), .sidebar:not(separator).left, .sidebar:not(separator).left:dir(rtl) {
-    border-right: 1px solid mix(#2a2e32,#fcfcfc,0.07);
+    border-right: 1px solid mix(#%%WINDOW%%,#fcfcfc,0.07);
     border-left: none; }
   .sidebar:not(separator):dir(rtl), .sidebar:not(separator).right {
-    border-left: 1px solid mix(#2a2e32,#fcfcfc,0.07);
+    border-left: 1px solid mix(#%%WINDOW%%,#fcfcfc,0.07);
     border-right: none; }
   .sidebar .sidebar-header > separator {
-    background-color: mix(#2a2e32,#fcfcfc,0.07); }
+    background-color: mix(#%%WINDOW%%,#fcfcfc,0.07); }
   .sidebar row.activatable {
     border: 0; }
     .sidebar row.activatable:dir(ltr) {

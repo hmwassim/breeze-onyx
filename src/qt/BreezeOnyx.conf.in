@@ -1,0 +1,4 @@
+[ColorScheme]
+active_colors=#%%FG%%, #%%BUTTON%%, #%%BORDER%%, #%%BUTTON%%, #%%VIEW%%, #%%BORDER_DIM%%, #%%FG%%, #ffffff, #%%FG%%, #%%VIEW%%, #%%WINDOW%%, #000000, #%%ACCENT%%, #%%FG%%, #1d99f3, #9b59b6, #%%ALT%%, #000000, #%%BUTTON%%, #%%FG%%, #%%FG_INACTIVE%%, #%%ACCENT%%
+inactive_colors=#%%FG%%, #%%BUTTON%%, #%%BORDER%%, #%%BUTTON%%, #%%VIEW%%, #%%BORDER_DIM%%, #%%FG%%, #ffffff, #%%FG%%, #%%VIEW%%, #%%WINDOW%%, #000000, #%%ACCENT_DIM%%, #%%FG%%, #1d99f3, #9b59b6, #%%ALT%%, #000000, #%%BUTTON%%, #%%FG%%, #%%FG_INACTIVE%%, #%%ACCENT%%
+disabled_colors=#%%FG_DISABLED%%, #%%INSENS_BG%%, #%%BORDER_DIM%%, #%%INSENS_BG%%, #%%VIEW%%, #%%BORDER_DIM%%, #%%FG_DISABLED%%, #ffffff, #%%FG_DISABLED%%, #%%INSENS_BG%%, #%%WINDOW%%, #000000, #%%ACCENT_DIM%%, #%%FG_DISABLED%%, #1d99f3, #9b59b6, #%%INSENS_BG%%, #000000, #%%BUTTON%%, #%%FG%%, #%%FG_DISABLED%%, #%%ACCENT_DIM%%
