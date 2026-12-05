@@ -20,6 +20,10 @@ PTYXIS_FLATPAK="$HOME/.var/app/org.gnome.Ptyxis/data"
 have() { command -v "$1" >/dev/null 2>&1; }
 
 prepend() { # prepend <file> <line>  (works on empty/missing files, keeps perms)
+    # A link to a file you can't write is replaced by a file of your own:
+    # nwg-look links gtk-4.0/gtk.css to the system theme's. A link to a file
+    # you can write (your dotfiles) is followed.
+    if [ -L "$1" ] && [ ! -w "$(readlink -f "$1")" ]; then rm "$1"; fi
     local old=""; [ -f "$1" ] && old="$(cat "$1")"
     { printf "%s\n" "$2"; if [ -n "$old" ]; then printf "%s\n" "$old"; fi; } > "$1"
 }
@@ -87,9 +91,14 @@ apply() {
     elif have qt6ct || have qt5ct; then
         for q in qt5ct qt6ct; do
             have "$q" || continue
-            lib=breeze.so; [ "$q" = qt6ct ] && lib=breeze6.so
+            # Qt5's Breeze is breeze5.so since Plasma 6 (Debian 13), breeze.so before.
+            libs="breeze5.so breeze.so"; [ "$q" = qt6ct ] && libs=breeze6.so
             style=Fusion
-            [ -n "$(find /usr/lib /usr/lib64 -path '*/styles/*' -name "$lib" -print -quit 2>/dev/null)" ] && style=Breeze
+            for lib in $libs; do
+                if [ -n "$(find /usr/lib /usr/lib64 -path '*/styles/*' -name "$lib" -print -quit 2>/dev/null)" ]; then
+                    style=Breeze; break
+                fi
+            done
             set_ini "$CONF/$q/$q.conf" Appearance color_scheme_path "$SHARE/$q/colors/$ID.conf"
             set_ini "$CONF/$q/$q.conf" Appearance custom_palette true
             set_ini "$CONF/$q/$q.conf" Appearance style "$style"
